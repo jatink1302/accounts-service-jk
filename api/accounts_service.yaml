@@ -1,0 +1,26 @@
+type: spec.insomnia.rest/5.0
+schema_version: "5.1"
+name: accounts_service
+meta:
+  id: wrk_588d082214134c348900d4bb782acac1
+  created: 1785968855484
+  modified: 1785968855484
+  description: ""
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_500f37d9815ff547a878f768c68c730e47c51585
+    created: 1785968855487
+    modified: 1785968855487
+environments:
+  name: Base Environment
+  meta:
+    id: env_500f37d9815ff547a878f768c68c730e47c51585
+    created: 1785968855487
+    modified: 1785968855487
+    isPrivate: false
+spec:
+  meta:
+    id: spc_83dc5f3c795642fc94b0e0801044f83d
+    created: 1785968855486
+    modified: 1785968855486
