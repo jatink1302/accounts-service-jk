@@ -55,7 +55,7 @@ collection:
     meta:
       id: fld_64a24ad52f1d474eb4d16bd51ac28d74
       created: 1786953604295
-      modified: 1786959463024
+      modified: 1786962054960
       sortKey: -1786953604295
       description: Operations related to account management (retrieval and balance updates)
     children:
@@ -308,18 +308,73 @@ collection:
         pathParameters:
           - name: accountId
             value: "{{ _.accountId }}"
+      - url: "{{ _.base_url }}/accounts/{{ _.accountId }}"
+        name: Delete an account
+        meta:
+          id: req_f33304acf4334534b3c5e5c0f54fc771
+          created: 1786961797209
+          modified: 1786962053065
+          isPrivate: false
+          description: ""
+          sortKey: -1786961797209
+        method: DELETE
+        scripts:
+          preRequest: >-
+            if (!insomnia.environment.get("accountId")) {
+              const host = insomnia.environment.get("host");
+              const scheme = insomnia.environment.get("scheme");
+              const baseUrl = `${scheme}://${host}`;
+
+              const createAccountRequest = {
+                url: `${baseUrl}/accounts`,
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                    type: 'savings',
+                    initial_balance: 5000.00,
+                  }),
+                },
+              };
+
+              const response = await new Promise((resolve, reject) => {
+                insomnia.sendRequest(createAccountRequest, (err, resp) => {
+                  if (err != null) reject(err);
+                  else resolve(resp);
+                });
+              });
+
+              if (response.code !== 201) {
+                throw new Error(`Account creation failed. Status code: ${response.code}`);
+              }
+
+              const responseBody = JSON.parse(response.body.toString());
+            	insomnia.environment.set('accountId', responseBody.account_id);
+            }
+          afterResponse: insomnia.environment.unset("accountId")
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
 cookieJar:
   name: Default Jar
   meta:
     id: jar_9d439758aa1058616fad19722fcbd78238e7f56c
     created: 1786730731442
-    modified: 1786959463022
+    modified: 1786962054959
 environments:
   name: Base Environment
   meta:
     id: env_9d439758aa1058616fad19722fcbd78238e7f56c
     created: 1786730731442
-    modified: 1786959463023
+    modified: 1786962054960
     isPrivate: false
   data:
     base_url: "{{ _.scheme }}://{{ _.host }}{{ _.base_path }}"
@@ -328,14 +383,13 @@ environments:
       meta:
         id: env_4f6977b17ba44c0c995c35828bec08b1
         created: 1786953604294
-        modified: 1786959463023
+        modified: 1786962054959
         isPrivate: false
         sortKey: 1786953604294
       data:
         scheme: http
         base_path: ""
         host: localhost:8081
-        accountId: d9611545-e718-404e-a8fc-ae68aba3fce4
 spec:
   contents:
     openapi: 3.0.3
@@ -919,3 +973,18 @@ testSuites:
 
           const account = JSON.parse(response.data);
           expect(account).to.have.property('account_id').that.is.a('string');
+      - name: Returns 200
+        meta:
+          id: ut_4ff8b991e3d54b90bb26778807e0e7aa
+          created: 1786962072756
+          modified: 1786962088567
+          sortKey: -1786962072756
+        requestId: req_f33304acf4334534b3c5e5c0f54fc771
+        code: >-
+          const response = await insomnia.send();
+
+
+          expect(response.status).to.equal(204);
+
+          expect(response.data).to.satisfy((body) => body === '' || body ===
+          null);
