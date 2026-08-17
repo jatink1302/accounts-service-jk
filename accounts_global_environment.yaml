@@ -1,0 +1,19 @@
+type: environment.insomnia.rest/5.0
+schema_version: "5.1"
+name: Accounts Global Environment
+meta:
+  id: wrk_43d09183580348d7813bbdf6a168428f
+  created: 1786953749699
+  modified: 1786953749699
+  description: ""
+environments:
+  name: Base Environment
+  meta:
+    id: env_a578390fced36510429148cb7a6c45efea1e4800
+    created: 1786953749719
+    modified: 1786959463024
+    isPrivate: false
+  data:
+    scheme: http
+    host: example.com
+    base_path: /incorrect

@@ -6,19 +6,336 @@ meta:
   created: 1786730731439
   modified: 1786730731439
   description: ""
+collection:
+  - name: health
+    meta:
+      id: fld_043a0718574d44c3b83ca35e0e53ec1b
+      created: 1786953604295
+      modified: 1786953604295
+      sortKey: -1786953604295
+      description: Health check endpoints for monitoring service status
+    children:
+      - url: "{{ _.base_url }}/health"
+        name: Health check endpoint (HEAD)
+        meta:
+          id: req_5f556a592cfd436bb25628ae657e72ba
+          created: 1786953604296
+          modified: 1786953604296
+          isPrivate: false
+          description: Returns the API's health status without body
+          sortKey: -1786953604296
+        method: HEAD
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/health"
+        name: Health check endpoint
+        meta:
+          id: req_efe0314ec5a245e3a97ce9da34a568e9
+          created: 1786953604296
+          modified: 1786953604296
+          isPrivate: false
+          description: Returns the API's health status
+          sortKey: -1786953604296
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: accounts
+    meta:
+      id: fld_64a24ad52f1d474eb4d16bd51ac28d74
+      created: 1786953604295
+      modified: 1786959463024
+      sortKey: -1786953604295
+      description: Operations related to account management (retrieval and balance updates)
+    children:
+      - url: "{{ _.base_url }}/accounts"
+        name: List all accounts
+        meta:
+          id: req_39257d82c1744ce1a8aa1c3fd1906c08
+          created: 1786953604296
+          modified: 1786954328998
+          isPrivate: false
+          description: Returns a list of all accounts with basic details.
+          sortKey: -1786953604296
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/accounts"
+        name: Create a new account
+        meta:
+          id: req_3de45f0805b0417b9274099c1b6ea687
+          created: 1786953604297
+          modified: 1786955847027
+          isPrivate: false
+          description: Creates a new account with an initial balance. The account ID is
+            automatically generated.
+          sortKey: -1786953604297
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "type": "savings",
+              "initial_balance": 5000
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+        scripts:
+          afterResponse: |-
+            // Extract account_id and store in environment
+            let data = insomnia.response.json();
+            insomnia.environment.set("accountId", data.account_id);
+
+            console.log('Response status: ${insomnia.response.code}');
+            if (insomnia.response.code !== 201) {
+            	console.log("Warning: Unexpected status code");
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/accounts/:accountId/debit"
+        name: Debit an account
+        meta:
+          id: req_4138f50cb7a34d1e83cb673c89024418
+          created: 1786953604297
+          modified: 1786959378714
+          isPrivate: false
+          description: Decreases the account's balance by the specified amount.
+          sortKey: -1786953604297
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "amount": 100
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+        scripts:
+          preRequest: >-
+            if (!insomnia.environment.get("accountId")) {
+              const host = insomnia.environment.get("host");
+              const scheme = insomnia.environment.get("scheme");
+              const baseUrl = `${scheme}://${host}`;
+
+              const createAccountRequest = {
+                url: `${baseUrl}/accounts`,
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                    type: 'savings',
+                    initial_balance: 5000.00,
+                  }),
+                },
+              };
+
+              const response = await new Promise((resolve, reject) => {
+                insomnia.sendRequest(createAccountRequest, (err, resp) => {
+                  if (err != null) reject(err);
+                  else resolve(resp);
+                });
+              });
+
+              if (response.code !== 201) {
+                throw new Error(`Account creation failed. Status code: ${response.code}`);
+              }
+
+              const responseBody = JSON.parse(response.body.toString());
+              insomnia.environment.set('accountId', responseBody.account_id);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+        pathParameters:
+          - name: accountId
+            value: "{{ _.accountId }}"
+      - url: "{{ _.base_url }}/accounts/:accountId"
+        name: Retrieve a single account
+        meta:
+          id: req_6644b19097f649799547b34ea990b454
+          created: 1786953604297
+          modified: 1786959362699
+          isPrivate: false
+          description: Returns details for the specified account including current balance.
+          sortKey: -1786953604297
+        method: GET
+        scripts:
+          preRequest: >-
+            if (!insomnia.environment.get("accountId")) {
+              const host = insomnia.environment.get("host");
+              const scheme = insomnia.environment.get("scheme");
+              const baseUrl = `${scheme}://${host}`;
+
+              const createAccountRequest = {
+                url: `${baseUrl}/accounts`,
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                    type: 'savings',
+                    initial_balance: 5000.00,
+                  }),
+                },
+              };
+
+              const response = await new Promise((resolve, reject) => {
+                insomnia.sendRequest(createAccountRequest, (err, resp) => {
+                  if (err != null) reject(err);
+                  else resolve(resp);
+                });
+              });
+
+              if (response.code !== 201) {
+                throw new Error(`Account creation failed. Status code: ${response.code}`);
+              }
+
+              const responseBody = JSON.parse(response.body.toString());
+              insomnia.environment.set('accountId', responseBody.account_id);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+        pathParameters:
+          - name: accountId
+            value: "{{ _.accountId }}"
+      - url: "{{ _.base_url }}/accounts/:accountId/credit"
+        name: Credit an account
+        meta:
+          id: req_a2f6d7e11cef4500bdfc65da4611f45b
+          created: 1786953604297
+          modified: 1786959265987
+          isPrivate: false
+          description: Increases the account's balance by the specified amount.
+          sortKey: -1786953604297
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "amount": 100
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+        scripts:
+          preRequest: >-
+            if (!insomnia.environment.get("accountId")) {
+              const host = insomnia.environment.get("host");
+              const scheme = insomnia.environment.get("scheme");
+              const baseUrl = `${scheme}://${host}`;
+
+              const createAccountRequest = {
+                url: `${baseUrl}/accounts`,
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                    type: 'savings',
+                    initial_balance: 5000.00,
+                  }),
+                },
+              };
+
+              const response = await new Promise((resolve, reject) => {
+                insomnia.sendRequest(createAccountRequest, (err, resp) => {
+                  if (err != null) reject(err);
+                  else resolve(resp);
+                });
+              });
+
+              if (response.code !== 201) {
+                throw new Error(`Account creation failed. Status code: ${response.code}`);
+              }
+
+              const responseBody = JSON.parse(response.body.toString());
+            	insomnia.environment.set('accountId', responseBody.account_id);
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+        pathParameters:
+          - name: accountId
+            value: "{{ _.accountId }}"
 cookieJar:
   name: Default Jar
   meta:
     id: jar_9d439758aa1058616fad19722fcbd78238e7f56c
     created: 1786730731442
-    modified: 1786730731442
+    modified: 1786959463022
 environments:
   name: Base Environment
   meta:
     id: env_9d439758aa1058616fad19722fcbd78238e7f56c
     created: 1786730731442
-    modified: 1786730731442
+    modified: 1786959463023
     isPrivate: false
+  data:
+    base_url: "{{ _.scheme }}://{{ _.host }}{{ _.base_path }}"
+  subEnvironments:
+    - name: OpenAPI env localhost:8081
+      meta:
+        id: env_4f6977b17ba44c0c995c35828bec08b1
+        created: 1786953604294
+        modified: 1786959463023
+        isPrivate: false
+        sortKey: 1786953604294
+      data:
+        scheme: http
+        base_path: ""
+        host: localhost:8081
+        accountId: d9611545-e718-404e-a8fc-ae68aba3fce4
 spec:
   contents:
     openapi: 3.0.3
@@ -471,4 +788,4 @@ spec:
   meta:
     id: spc_fb56bc109b64466893ac9204677016b1
     created: 1786730731441
-    modified: 1786953171158
+    modified: 1786957666722
