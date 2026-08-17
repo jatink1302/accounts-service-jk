@@ -341,7 +341,7 @@ spec:
     openapi: 3.0.3
     info:
       title: Accounts API
-      version: 1.0.0
+      version: 1.1.0
       description: This API manages account information and balances.
       contact:
         email: stephen.brown@konghq.com
@@ -788,7 +788,7 @@ spec:
   meta:
     id: spc_fb56bc109b64466893ac9204677016b1
     created: 1786730731441
-    modified: 1786957666722
+    modified: 1786960920606
 testSuites:
   - name: Accounts API Test Suite
     meta:
